@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>The Hungry Stair</title>
-<meta name="claude:search" content="A 3D dungeon crawler game, an action roguelike with cel-shaded anime-style characters. The player picks a knight, ranger or mage, fights down nine randomly built floors, collects gear, levels up, visits shops and beats three bosses. Lantern-lit halls in rose, teal and ember, seen from a chase camera. Works with keyboard, mouse or touch.">
+<meta name="claude:search" content="A 3D dungeon crawler game, an action roguelike with cel-shaded anime-style characters. The player picks a knight, ranger or mage, customises their name, hair, face, outfit and accessories in a character creator, fights down nine randomly built floors, collects gear, levels up, visits shops and beats three bosses. Lantern-lit halls in rose, teal and ember, seen from a chase camera. Works with keyboard, mouse or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Potta+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -28,10 +28,16 @@
     <p id="about">Lighting the lanterns...</p>
     <div id="diff" role="group" aria-label="Difficulty"></div>
     <button id="go" class="main">Descend</button>
-    <div class="row"><button id="cont" hidden>Continue</button><button id="how">How to play</button></div>
+    <div class="row"><button id="cont" hidden>Continue</button><button id="custom">Customise</button><button id="how">How to play</button></div>
     <p id="best"></p>
   </section>
 </main>
+
+<section id="maker" aria-label="Character creator" hidden>
+  <div class="hd"><input id="cname" maxlength="14" aria-label="Character name" autocomplete="off" spellcheck="false"><button id="crand">Surprise me</button></div>
+  <div id="ctabs"></div><div id="copts"></div>
+  <div class="ft"><button id="cback">Cancel</button><button id="creset">Reset</button><button id="cdone" class="main">That's me</button></div>
+</section>
 
 <div id="veil" hidden><div id="panel" role="dialog" aria-modal="true"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>

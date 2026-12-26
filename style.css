@@ -50,3 +50,12 @@ dl{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1.6fr);gap:6px 16p
 .r0{color:#fff1df}.r1{color:#8fd6ff}.r2{color:#ffd05e}.r3{color:#ff8fb1}
 @media(max-height:560px){#title{flex-direction:row;align-items:center}h1{font-size:34px}#heroes canvas{aspect-ratio:2}#title section{gap:6px;padding:10px;margin:auto 0}#boss{top:10px;width:calc(100% - 470px)}.coarse #low{bottom:8px}.coarse #tip{max-width:290px}#map{width:96px}#touch #tPot{right:124px;bottom:94px}#touch #tDash{right:22px;bottom:126px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#maker{position:fixed;left:16px;top:16px;bottom:16px;width:440px;background:#250817f0;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px}
+#maker .hd,#maker .ft{display:flex;gap:8px}#cname{flex:1;font:800 17px "M PLUS Rounded 1c",system-ui,sans-serif;background:var(--ink);color:var(--deep);border:0;border-radius:12px;padding:0 14px;min-height:46px;user-select:text;-webkit-user-select:text}#cname::placeholder{color:#7a5566}#cname:focus-visible{outline:3px solid var(--mint)}
+#cdone{flex:1;min-height:46px;font-size:17px}#cback,#creset{padding:8px 14px}
+#ctabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#ctabs button{padding:6px 2px}#ctabs button[aria-pressed=true]{background:var(--hot);color:var(--deep)}
+#copts{flex:1;overflow-y:auto;display:grid;gap:14px;align-content:start;padding:3px}fieldset{border:0;margin:0;padding:0}legend{font-weight:800;color:var(--gold);padding:0;margin-bottom:7px}
+.ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:7px}.ch button{padding:7px 8px;font-size:15px}.ch small{display:block;font-weight:500;font-size:13px;margin-top:2px}.ch button[aria-pressed=true],.sw button[aria-pressed=true]:not([style]){background:var(--mint);color:var(--deep)}.ch button:disabled{opacity:.65;cursor:default}
+.sw{display:flex;flex-wrap:wrap;gap:9px}.sw button[style]{width:46px;height:46px;border-radius:50%;padding:0;border:3px solid var(--deep)}.sw button[style][aria-pressed=true]{box-shadow:0 0 0 4px var(--mint)}
+@media(orientation:portrait){#maker{left:0;right:0;bottom:0;top:auto;height:55%;width:auto;border-radius:22px 22px 0 0;border-top:5px solid var(--hot)}}
+@media(max-height:560px) and (orientation:landscape){#maker{top:8px;bottom:8px;left:8px;padding:10px;gap:7px;width:50%}}
