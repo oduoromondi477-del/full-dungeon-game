@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>The Hungry Stair</title>
-<meta name="claude:search" content="A 3D dungeon crawler game, an action roguelike with cel-shaded anime-style characters. The player picks a knight, ranger or mage, customises their name, hair, face, outfit and accessories in a character creator, fights down nine randomly built floors, collects gear, levels up, visits shops and beats three bosses. Lantern-lit halls in rose, teal and ember, seen from a chase camera. Works with keyboard, mouse or touch.">
+<meta name="claude:search" content="A 3D dungeon crawler game, an action roguelike with cel-shaded anime-style characters. Up to two computer-controlled friends fight beside the player, with more to rescue. The player picks a knight, ranger or mage, customises their name, hair, face, outfit and accessories in a character creator, fights down nine randomly built floors, collects gear, levels up, visits shops and beats three bosses. Lantern-lit halls in rose, teal and ember, seen from a chase camera. Works with keyboard, mouse or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Potta+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -9,7 +9,7 @@
 <canvas id="cv" aria-label="Game view"></canvas><canvas id="ov" aria-hidden="true"></canvas>
 
 <div id="hud" hidden>
-  <div id="vit"><b id="lv"></b><div><div class="bar hp"><i id="hpI"></i><b id="hpT"></b></div><div class="bar xp"><i id="xpI"></i></div><div id="bag"></div></div></div>
+  <div id="vit"><b id="lv"></b><div><div class="bar hp"><i id="hpI"></i><b id="hpT"></b></div><div class="bar xp"><i id="xpI"></i></div><div id="bag"></div></div></div><div id="team"></div>
   <div id="corner"><canvas id="map" width="156" height="132" aria-label="Map"></canvas><div><span id="where"></span><button id="pauseB">Pause</button></div></div>
   <div id="boss" hidden><span id="bossN"></span><div class="bar"><i id="bossI"></i></div></div>
   <div id="toast" role="status"></div>
@@ -18,7 +18,7 @@
 
 <div id="touch" hidden>
   <div id="stick"><i></i></div>
-  <button id="tAtk">Attack</button><button id="tSkill">Skill</button><button id="tDash">Dash</button><button id="tPot">Potion</button>
+  <button id="tAtk">Attack</button><button id="tSkill">Skill</button><button id="tDash">Dash</button><button id="tPot">Potion</button><button id="tTeam">Team</button>
 </div>
 
 <main id="title">
@@ -28,7 +28,7 @@
     <p id="about">Lighting the lanterns...</p>
     <div id="diff" role="group" aria-label="Difficulty"></div>
     <button id="go" class="main">Descend</button>
-    <div class="row"><button id="cont" hidden>Continue</button><button id="custom">Customise</button><button id="how">How to play</button></div>
+    <div class="row"><button id="cont" hidden>Continue</button><button id="custom">Customise</button><button id="pals">Friends</button><button id="how">How to play</button></div>
     <p id="best"></p>
   </section>
 </main>
