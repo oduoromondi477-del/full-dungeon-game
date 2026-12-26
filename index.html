@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Hungry Stair</title>
+<meta name="claude:search" content="A 3D dungeon crawler game, an action roguelike with cel-shaded anime-style characters. The player picks a knight, ranger or mage, fights down nine randomly built floors, collects gear, levels up, visits shops and beats three bosses. Lantern-lit halls in rose, teal and ember, seen from a chase camera. Works with keyboard, mouse or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Potta+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="cv" aria-label="Game view"></canvas><canvas id="ov" aria-hidden="true"></canvas>
+
+<div id="hud" hidden>
+  <div id="vit"><b id="lv"></b><div><div class="bar hp"><i id="hpI"></i><b id="hpT"></b></div><div class="bar xp"><i id="xpI"></i></div><div id="bag"></div></div></div>
+  <div id="corner"><canvas id="map" width="156" height="132" aria-label="Map"></canvas><div><span id="where"></span><button id="pauseB">Pause</button></div></div>
+  <div id="boss" hidden><span id="bossN"></span><div class="bar"><i id="bossI"></i></div></div>
+  <div id="toast" role="status"></div>
+  <div id="low"><div id="tip" hidden></div><div id="skills"></div></div>
+</div>
+
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <button id="tAtk">Attack</button><button id="tSkill">Skill</button><button id="tDash">Dash</button><button id="tPot">Potion</button>
+</div>
+
+<main id="title">
+  <header><h1>The Hungry Stair</h1><p>Nine floors down, something is still eating.</p></header>
+  <section>
+    <div id="heroes" role="radiogroup" aria-label="Choose a hero"></div>
+    <p id="about">Lighting the lanterns...</p>
+    <div id="diff" role="group" aria-label="Difficulty"></div>
+    <button id="go" class="main">Descend</button>
+    <div class="row"><button id="cont" hidden>Continue</button><button id="how">How to play</button></div>
+    <p id="best"></p>
+  </section>
+</main>
+
+<div id="veil" hidden><div id="panel" role="dialog" aria-modal="true"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="view.js"></script>
+<script src="game.js"></script>
+</body></html>
