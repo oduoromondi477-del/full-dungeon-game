@@ -1,34 +1,47 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>The Hungry Stair</title>
-<meta name="claude:search" content="A 3D dungeon crawler game, an action roguelike with cel-shaded anime-style characters. Up to two computer-controlled friends fight beside the player, with more to rescue. The player picks a knight, ranger or mage, customises their name, hair, face, outfit and accessories in a character creator, fights down nine randomly built floors, collects gear, levels up, visits shops and beats three bosses. Lantern-lit halls in rose, teal and ember, seen from a chase camera. Works with keyboard, mouse or touch.">
+<meta name="claude:search" content="A 3D open-world anime-style adventure and dungeon game. Run, climb, glide and swim across the Vale, an island of meadows, amber woods, snowy peaks and a lake with a day and night cycle. Relight three lanterns, beat their wardens and go down the nine floors of the Hungry Stair to face three bosses. Combine five elements for reactions, charge an ultimate, and bring two computer-controlled friends. Pick a knight, ranger or mage and customise them in a character creator. Waystone travel, camps, chests and sparks to find, a story with an ending, and a separate nine-floor roguelike run. Works with keyboard, mouse or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Potta+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head><body>
 <canvas id="cv" aria-label="Game view"></canvas><canvas id="ov" aria-hidden="true"></canvas>
 
 <div id="hud" hidden>
-  <div id="vit"><b id="lv"></b><div><div class="bar hp"><i id="hpI"></i><b id="hpT"></b></div><div class="bar xp"><i id="xpI"></i></div><div id="bag"></div></div></div><div id="team"></div>
-  <div id="corner"><canvas id="map" width="156" height="132" aria-label="Map"></canvas><div><span id="where"></span><button id="pauseB">Pause</button></div></div>
+  <div id="corner"><canvas id="map" width="156" height="132" aria-label="Map"></canvas><span id="where"></span></div>
+  <div id="quest" hidden><i></i><span></span></div>
+  <div id="menuB"><button id="mapB">Map</button><button id="pauseB">Pause</button></div>
+  <div id="team"></div>
+  <div id="vit"><div id="bag"></div><div class="ln"><b id="lv"></b><div class="bar hp"><i id="hpI"></i><b id="hpT"></b></div></div><div class="bar xp"><i id="xpI"></i></div></div>
   <div id="boss" hidden><span id="bossN"></span><div class="bar"><i id="bossI"></i></div></div>
   <div id="toast" role="status"></div>
-  <div id="low"><div id="tip" hidden></div><div id="skills"></div></div>
+  <div id="low"><div id="tip" hidden></div></div>
 </div>
 
 <div id="touch" hidden>
   <div id="stick"><i></i></div>
-  <button id="tAtk">Attack</button><button id="tSkill">Skill</button><button id="tDash">Dash</button><button id="tPot">Potion</button><button id="tTeam">Team</button>
+  <button id="tTeam" data-a="team" aria-label="Team move"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="4"/><circle cx="21" cy="11" r="4"/><path d="M4 26c0-6 3-8.500 7-8.500s5 1.500 5 3.500c0-2 1.500-3.500 5-3.500s7 2.500 7 8.500"/></svg><kbd>R</kbd></button>
+  <button id="tPot" data-a="pot" aria-label="Potion"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h6M14 4v7a8.500 8.500 0 1 0 4 0V4"/><path d="M9.500 20h13a6.500 6.500 0 0 1-13 0z" fill="currentColor"/></svg><kbd>F</kbd></button>
+  <button id="tJump" data-a="jump" aria-label="Jump"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 27h18M16 22V6M9 13l7-7 7 7"/></svg><kbd>Space</kbd></button>
+  <button id="tDash" data-a="dash" aria-label="Dash"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h9M3 17h7M5 23h8M17 8l8 8-8 8"/></svg><kbd>Shift</kbd></button>
+  <button id="tSkill" data-a="skill" aria-label="Skill"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5a11 11 0 1 1-9 5M7 4v6h6"/><path d="m16 11 2 4 4 1-4 1-2 4-2-4-4-1 4-1z" fill="currentColor"/></svg><kbd>Q</kbd></button>
+  <button id="tBurst" data-a="burst" aria-label="Burst"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 3.500 8.500L28 16l-8.500 3.500L16 29l-3.500-9.500L4 16l8.500-4.500z" fill="currentColor"/></svg><kbd>C</kbd></button>
+  <button id="tAtk" data-a="atk" aria-label="Attack"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 27 9 23M6 21l5 5M10 22 25 7l2-2-1 4L12 24"/></svg><kbd>J</kbd></button>
 </div>
 
+<div id="talk" role="dialog" aria-label="Conversation" hidden><div id="tface"></div><div><h3 id="tname"></h3><p id="ttext"></p></div><button id="tnext" class="main">Next</button></div>
+<div id="mapv" role="dialog" aria-label="Map of the Vale" hidden><div id="world"></div><div class="row"><p id="mnote"></p><button id="mapx" class="main">Close</button></div></div>
+
 <main id="title">
-  <header><h1>The Hungry Stair</h1><p>Nine floors down, something is still eating.</p></header>
+  <header><h1>The Hungry Stair</h1><p>Three lanterns kept it asleep. Tonight they went out.</p></header>
   <section>
     <div id="heroes" role="radiogroup" aria-label="Choose a hero"></div>
     <p id="about">Lighting the lanterns...</p>
     <div id="diff" role="group" aria-label="Difficulty"></div>
-    <button id="go" class="main">Descend</button>
-    <div class="row"><button id="cont" hidden>Continue</button><button id="custom">Customise</button><button id="pals">Friends</button><button id="how">How to play</button></div>
+    <button id="vale" class="main">Begin the story</button>
+    <div class="row"><button id="go">Nine-floor run</button><button id="cont" hidden>Continue</button></div>
+    <div class="row"><button id="custom">Customise</button><button id="pals">Friends</button><button id="how">How to play</button><button id="anew" hidden>New story</button></div>
     <p id="best"></p>
   </section>
 </main>
@@ -41,6 +54,8 @@
 
 <div id="veil" hidden><div id="panel" role="dialog" aria-modal="true"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="land.js"></script>
 <script src="view.js"></script>
 <script src="game.js"></script>
+<script src="vale.js"></script>
 </body></html>
