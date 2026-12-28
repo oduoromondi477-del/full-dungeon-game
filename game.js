@@ -140,7 +140,7 @@ function foe(k,x,y,def,elite){const d=def||FOES[k],s=def?1:1.2+.31*(G.f-1),e={k,
   elite:!!elite,awake:false,t:R(1,2),s:0,vx:0,vy:0,kx:0,ky:0,fl:0,burn:0,slow:0,frz:0,face:1,ph:0,n:0,a:0};e.max=e.hp;e.el=d.el||null;e.elT=d.el?1e9:0;e.hx=x;e.hy=y;G.foes.push(e);return e}
 
 /* ---------- helpers ---------- */
-function move(e,dx,dy,fly){fly=fly||(G.vale&&e.ally);const r=e.r*.8,hit=(x,y)=>fly?x<T*2||y<T*2||x>W*T-T*2||y>H*T-T*2:solid(x-r,y-r)||solid(x+r,y-r)||solid(x-r,y+r)||solid(x+r,y+r);let h=false;
+function move(e,dx,dy,fly){fly=fly||(G.vale&&e.ally);const r=e.r*.8,hit=(x,y)=>fly?x<T*2||y<T*2||x>W*T-T*2||y>H*T-T*2:solid(x-r,y-r)||solid(x+r,y-r)||solid(x-r,y+r)||solid(x+r,y+r);let h=false;if(!fly&&hit(e.x,e.y)){e.x+=clamp((Math.floor(e.x/T)+.5)*T-e.x,-2,2);e.y+=clamp((Math.floor(e.y/T)+.5)*T-e.y,-2,2)}
  if(!hit(e.x+dx,e.y))e.x+=dx;else h=true;if(!hit(e.x,e.y+dy))e.y+=dy;else h=true;return h}
 function los(a,b){if(G.vale){const n=Math.ceil(dist(a,b)/16),p=LAND.h(a.x/8,a.y/8)+1.6,q=LAND.h(b.x/8,b.y/8)+1.6;for(let i=1;i<n;i++)if(LAND.h((a.x+(b.x-a.x)*i/n)/8,(a.y+(b.y-a.y)*i/n)/8)>p+(q-p)*i/n+.4)return false;return true}const n=Math.ceil(dist(a,b)/6);for(let i=1;i<n;i++)if(solid(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;return true}
 function puff(x,y,c,n=8,s=60){if(calm)n=Math.min(n,3);for(let i=0;i<n;i++){const a=R(TAU),v=R(s*.3,s);G.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:R(.3,.7),c,s:RI(1,2),h:R(.4,1.4),vh:R(1,5)})}if(G.fx.length>350)G.fx.splice(0,G.fx.length-350)}
@@ -196,13 +196,13 @@ function burst(){if(mode!=='play')return;if((P.en||0)<100){SFX.no();return}aimNo
  else if(P.k==='mage'){wave(104,2.2,3);for(let i=1;i<5;i++)later(i*.4,()=>wave(104,1.1))}
  else for(let i=0;i<14;i++)later(i*.09,()=>{const l=G.foes.filter(e=>e.hp>0&&dist(e,P)<180&&los(P,e)),e=l.length&&pick(l),x=e?e.x:P.x+R(-90,90),y=e?e.y:P.y+R(-90,90);G.zones.push({x,y,r:20,t:.3,m:.3,ice:1,c,bolt:1});puff(x,y,c,10,130);if(!(i%2))SFX.boom();quake(2);G.foes.forEach(o=>{if(o.hp>0&&Math.hypot(o.x-x,o.y-y)<20+o.r)hurt(o,d*1.7,0,30,0,el)})})}
 const floorY=()=>G.vale?Math.max(LAND.h(P.x/8,P.y/8),SEA):0,above=()=>(P.alt||0)-floorY(),SEA=-1.05;
-function jump(){if(mode!=='play')return;if(P.climb){P.climb=false;P.air=true;P.vy=6;P.hang=.35;const a=P.aim;P.jx=-Math.cos(a)*40;P.jy=-Math.sin(a)*40;return}if(!P.air){if(P.swim)return;P.air=true;P.vy=9.4;SFX.dash()}else if(P.glide)P.glide=false;else if(G.vale&&above()>1.4&&P.sta>4){P.glide=true;P.vy=Math.max(P.vy,-1);SFX.dash()}}
+function jump(){if(mode!=='play')return;if(P.boat){leaveBoat();return}if(P.climb){P.climb=false;P.air=true;P.vy=6;P.hang=.35;const a=P.aim;P.jx=-Math.cos(a)*40;P.jy=-Math.sin(a)*40;return}if(!P.air){if(P.swim)return;P.air=true;P.vy=9.4;SFX.dash()}else if(P.glide)P.glide=false;else if(G.vale&&above()>1.4&&P.sta>4){P.glide=true;P.vy=Math.max(P.vy,-1);SFX.dash()}}
 function dash(){if(P.dcd>0||mode!=='play'||P.climb||P.glide)return;const v=input();P.da=v.x||v.y?Math.atan2(v.y,v.x):P.aim;P.dash=.17;P.dcd=1.1;SFX.dash();puff(P.x,P.y+4,'#d0adb2',8)}
 function drink(){if(mode!=='play')return;if(!P.pots||P.hp>=st.hp()){SFX.no();toast(P.pots?'Already at full health':'No potions left');return}P.pots--;heal(st.hp()*(.4+.15*perk('brew')))}
 function input(){let x=joy.x,y=joy.y;if(keys.a)x--;if(keys.d)x++;if(keys.w||keys.arrowup)y--;if(keys.s||keys.arrowdown)y++;const l=Math.max(1,Math.hypot(x,y)),c=Math.cos(V.yaw),s=Math.sin(V.yaw);x/=l;y/=l;return{x:c*x+s*y,y:c*y-s*x}}
 
 /* ---------- things you can use ---------- */
-const VLABEL={way:p=>p.on?'Rest and travel':'Touch the waystone',npc:p=>'Talk to '+p.n,
+const VLABEL={way:p=>p.on?'Rest and travel':'Touch the waystone',npc:p=>'Talk to '+p.n,burl:()=>'Trade with Burl',boat:()=>'Sail the boat',bell:()=>G.trial?'The bell is still ringing':'Ring the iron bell',
  lamp:p=>p.lit?'The lantern is burning':!ADV.met?'A cold stone lantern':p.next?(G.trial?'Defend the lantern':'Wake the '+LAND.LAMPS[p.i].n):'It will not wake yet',
  gate:()=>G.gate?(ADV.stage>2?'Go below, floor 10 and on':`Go down, floors ${ADV.stage*3+1} to ${ADV.stage*3+3}`):'The Stair is shut. Light the next lantern'};
 const label={...VLABEL,stairs:()=>P.adv&&G.exit?'Return to the Vale':G.f===9&&!P.endless?'Climb into the last dark':'Go down to floor '+(G.f+1),chest:()=>'Open the chest',vault:()=>P.keys?'Unlock the golden chest':'Golden chest. An elite foe carries the key',
@@ -232,7 +232,7 @@ function step(dt){time+=dt;P.t+=dt;if(keys.arrowleft||keys.z)V.yaw+=2.2*dt;if(ke
  else move(P,v.x*sp*dt,v.y*sp*dt);
  P.mv=v.x||v.y?P.mv+dt*10:0;if(coarse&&(v.x||v.y)&&time-look.t>1.4){const d=Math.atan2(-v.x,-v.y)-V.yaw,k=Math.sin(d);if(Math.cos(d)>-.7)V.yaw+=k*dt*.7}if((v.x||v.y)&&P.swing<=0&&P.atk<=0&&(G.vale||!(mouse.on&&!coarse)))P.aim=Math.atan2(v.y,v.x);if(mouse.on&&!coarse&&!G.vale)aimNow();P.face=Math.cos(P.aim)<-.05?-1:Math.cos(P.aim)>.05?1:P.face;
  if(G.vale){if(mode!=='play')return;valeStep(dt);if(mode!=='play')return}if(tile===2&&G.b===2)bite(9+G.f);if(tile===3&&time%2.4<.7)bite(8+G.f*1.5);
- if((mouse.l||keys.j||tb.atk)&&!P.climb&&!P.glide&&!P.swim)attack();
+ if((mouse.l||keys.j||tb.atk)&&!P.climb&&!P.glide&&!P.swim&&!P.boat)attack();
  if(!G.vale&&(G.ft-=dt)<0){G.ft=.25;G.flow=field(P.x/T|0,P.y/T|0,G.flow);sight()}
  for(const a of G.allies)aid(a,dt);for(const e of G.foes)if(e.hp>0&&(!G.vale||dist(e,P)<420))think(e,dt);G.foes=G.foes.filter(e=>e.hp>0);if(mode!=='play')return;
  // shots
@@ -252,7 +252,7 @@ function step(dt){time+=dt;P.t+=dt;if(keys.arrowleft||keys.z)V.yaw+=2.2*dt;if(ke
  G.loot=G.loot.filter(l=>!l.got);
  for(const f of G.fx){f.t-=dt;f.h+=f.vh*dt;f.vh-=14*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=1-3*dt;f.vy*=1-3*dt}G.fx=G.fx.filter(f=>f.t>0);
  for(const f of G.txt){f.t-=dt;f.y-=22*dt}G.txt=G.txt.filter(f=>f.t>0);
- near=G.props.filter(p=>(label[p.k]||p.k==='item'||p.k==='ware')&&dist(p,P)<(p.reach||21)&&above()<2.5&&!p.off).sort((a,b)=>rank(a)-rank(b))[0]||null;
+ near=G.props.filter(p=>(label[p.k]||p.k==='item'||p.k==='ware')&&dist(p,P)<(p.reach||21)&&above()<2.5&&!p.off&&!P.boat&&!(G.trial&&(p.k==='lamp'||p.k==='bell'))).sort((a,b)=>rank(a)-rank(b))[0]||null;
  cam.x+=(P.x-cam.x)*Math.min(1,dt*9);cam.y+=(P.y-cam.y)*Math.min(1,dt*9);shake=Math.max(0,shake-dt*22);music(dt)}
 function sight(){const X=P.x/T|0,Y=P.y/T|0;for(let y=Y-7;y<=Y+7;y++)for(let x=X-8;x<=X+8;x++)if(x>=0&&y>=0&&x<W&&y<H&&!G.seen[y*W+x]&&at(x,y)&&los(P,{x:x*T+8,y:y*T+8}))G.seen[y*W+x]=1}
 /* ---------- friends ---------- */
@@ -372,8 +372,8 @@ function enter(){keysOff();win=0;choices=null;near=null;tipFor=undefined;tkey='-
  document.querySelectorAll('[data-a=burst],[data-a=skill]').forEach(b=>b.style.setProperty('--c',EL[HEL[P.k]].c));document.querySelectorAll('[data-a]').forEach(b=>b.title=({skill:HEROES[P.k].skill,burst:ULT[P.k],dash:'Dash',pot:'Potion',team:'Team move',jump:'Jump',atk:'Attack'})[b.dataset.a]);document.body.classList.toggle('vale',!!G.vale);mode='play';ht=0}
 function begin(k){V.yaw=0;V.pit=.3;P=newHero(k);V.weapon=HEROES[k].wpn;descend(1);enter();store.set('hero',k)}
 function resume(s){V.weapon=HEROES[s.k].wpn;P={...newHero(s.k),...s};P.team=realFriends(P.team,have).slice(0,2);build(P.floor);enter();toast('Floor '+P.floor)}
-function help(back){const d=el('dl');(coarse?[['Move','Drag on the left half. Push all the way to sprint in the Vale'],['Look around','Drag on the right half'],['Attack','Hold the big button. It aims at the nearest foe'],['Jump, glide','Tap Jump, then tap it again in the air'],['Climb','Walk into a cliff'],['Skill, Burst, Team','Burst fills as you hit things. Team sets off your friends\' moves'],['Use, talk, buy','Tap the box that appears']]:
- [['Move','WASD'],['Look around','Move the mouse in the Vale after clicking it, or arrow keys, or drag with the right button'],['Attack','Left mouse button or J'],['Jump, glide','Space, then Space again in the air'],['Climb','Walk into a cliff'],['Dash, sprint','Shift, and keep holding to sprint in the Vale'],['Skill, Burst','Q or K, and C or V once it is full'],['Team move, potion','R, F'],['Use, talk, buy','E or Enter'],['Map, pause, sound','M, Esc or P, N']]).forEach(([a,b])=>d.append(el('dt','',a),el('dd','',b)));
+function help(back){const d=el('dl');(coarse?[['Move','Drag on the left half. Push all the way to sprint in the Vale'],['Look around','Drag on the right half'],['Attack','Hold the big button. It aims at the nearest foe'],['Jump, glide','Tap Jump, then tap it again in the air'],['Climb','Walk into a cliff'],['Sail','Board a boat by a quay, steer as you walk, and jump to get off'],['Skill, Burst, Team','Burst fills as you hit things. Team sets off your friends\' moves'],['Use, talk, buy','Tap the box that appears']]:
+ [['Move','WASD'],['Look around','Move the mouse in the Vale after clicking it, or arrow keys, or drag with the right button'],['Attack','Left mouse button or J'],['Jump, glide','Space, then Space again in the air'],['Climb','Walk into a cliff'],['Sail','Board a boat by a quay, steer as you walk, and jump to get off'],['Dash, sprint','Shift, and keep holding to sprint in the Vale'],['Skill, Burst','Q or K, and C or V once it is full'],['Team move, potion','R, F'],['Use, talk, buy','E or Enter'],['Map, pause, sound','M, Esc or P, N']]).forEach(([a,b])=>d.append(el('dt','',a),el('dd','',b)));
  const e=el('p','rx');e.append('Elements react when two different ones meet: ');Object.entries(RX).forEach(([k,[n]],i)=>{const[a,b]=k.split('+');const s=el('span');for(const q of[a,b]){const o=el('i');o.style.background=EL[q].c;o.title=EL[q].n;s.append(o)}s.append(n);e.append(s)});
  panel('How to play',d,e,row(btn('Got it',()=>{if(back)return back();$('veil').hidden=true},'main')))}
 const faces={};
@@ -387,7 +387,7 @@ const SW={hair:sw('Ember:#d9563a Honey:#f2c75e Lilac:#eadcf5 Mint:#8fe3cf Sky:#6
  cape:sw('Red:#e2453a Green:#2f6d5c Purple:#7a4ab0 Navy:#34508f Gold:#d9a03a Rose:#e88a9e Black:#33202e')};
 const PICK={style:[['pony','Ponytail'],['bob','Bob'],['long','Long'],['twin','Twin tails'],['braid','Braid'],['bun','Bun'],['wild','Wild'],['short','Short']],shape:[['bright','Bright'],['sharp','Sharp'],['sleepy','Sleepy']],
  size:[[.9,'Small'],[1,'Medium'],[1.1,'Tall']],fit:[['armour','Armour'],['robe','Robe'],['scarf','Traveller'],['tunic','Tunic']],
- acc:[['','None'],['hat','Witch hat'],['glasses','Glasses'],['bow','Bow'],['flower','Flower'],['phones','Headphones'],['ears','Cat ears'],['horns','Horns',b=>b.floor>=6,'Reach floor 6'],['crown','Crown',b=>b.wins>0,'Beat the Ember Tyrant'],['halo','Halo',b=>b.brutal>0,'Win on Brutal']]};
+ acc:[['','None'],['hat','Witch hat'],['glasses','Glasses'],['bow','Bow'],['flower','Flower'],['phones','Headphones'],['ears','Cat ears'],['fox','Fox ears and tail'],['horns','Horns',b=>b.floor>=6,'Reach floor 6'],['crown','Crown',b=>b.wins>0,'Beat the Ember Tyrant'],['halo','Halo',b=>b.brutal>0,'Win on Brutal']]};
 const TABS={Hair:[['Style','style'],['Colour','hair']],Face:[['Eye shape','shape'],['Eye colour','eye'],['Skin','skin']],Outfit:[['Clothes','fit'],['Main colour','coat'],['Trim','trim'],['Cape','cape']],Extras:[['Accessory','acc'],['Height','size']]};
 const STOCK={knight:{style:'pony',hair:'#d9563a',shape:'sharp',eye:'#3f9a9a',skin:'#ffd9bd',fit:'armour',coat:'#c23a45',trim:'#ffd98f',cape:'#e2453a',acc:'',size:1},
  ranger:{style:'bob',hair:'#f2c75e',shape:'bright',eye:'#3f9a5d',skin:'#f2c39b',fit:'scarf',coat:'#3f8a6a',trim:'#fff1df',cape:'#2f6d5c',acc:'',size:1},
