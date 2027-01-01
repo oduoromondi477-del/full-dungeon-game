@@ -1,7 +1,7 @@
 /* The wild parts of the Vale: giant mushrooms, light trees, twisted spires, big flowers, undergrowth,
    Saltlight harbour, the garden, the travellers' camp and the rafts out at sea. land.js calls this once. */
 function WILD(D,X,L){
-const{fuse,part,sph,cone,cyl,box,tor,cap,oct,lathe,tri,mix,GOLD,geo}=X,{g,at,inst,cells,crown,leafM,barkM,mt,trees,plants,SPOT,h,hash,st,T}=L,W='#fff';
+const{fuse,part,sph,cone,cyl,box,tor,cap,oct,lathe,tri,mix,GOLD,geo}=X,{g,at,inst,cells,crown,leafM,barkM,rockM,mt,trees,plants,SPOT,h,hash,st,T}=L,W='#fff';
 const lit=new D.MeshBasicMaterial({vertexColors:true,side:D.DoubleSide}),glass=new D.MeshBasicMaterial({vertexColors:true,side:D.DoubleSide,transparent:true,opacity:.42,depthWrite:false});
 // things that hang or grow sway a little in the wind
 const swing=(m,k)=>{m.onBeforeCompile=s=>{s.uniforms.uT=T;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ph=instanceMatrix[3].x*.4+instanceMatrix[3].z*.3;transformed.x+=sin(uT*1.3+ph+position.y)*${k}*position.y;transformed.z+=cos(uT*1.1+ph)*${k}*position.y;\n#endif`)};return m};

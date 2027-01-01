@@ -143,7 +143,7 @@ function foe(k,x,y,def,elite){const d=def||FOES[k],s=def?1:1.2+.31*(G.f-1),e={k,
 function move(e,dx,dy,fly){fly=fly||(G.vale&&e.ally);const r=e.r*.8,hit=(x,y)=>fly?x<T*2||y<T*2||x>W*T-T*2||y>H*T-T*2:solid(x-r,y-r)||solid(x+r,y-r)||solid(x-r,y+r)||solid(x+r,y+r);let h=false;if(!fly&&hit(e.x,e.y)){e.x+=clamp((Math.floor(e.x/T)+.5)*T-e.x,-2,2);e.y+=clamp((Math.floor(e.y/T)+.5)*T-e.y,-2,2)}
  if(!hit(e.x+dx,e.y))e.x+=dx;else h=true;if(!hit(e.x,e.y+dy))e.y+=dy;else h=true;return h}
 function los(a,b){if(G.vale){const n=Math.ceil(dist(a,b)/16),p=LAND.h(a.x/8,a.y/8)+1.6,q=LAND.h(b.x/8,b.y/8)+1.6;for(let i=1;i<n;i++)if(LAND.h((a.x+(b.x-a.x)*i/n)/8,(a.y+(b.y-a.y)*i/n)/8)>p+(q-p)*i/n+.4)return false;return true}const n=Math.ceil(dist(a,b)/6);for(let i=1;i<n;i++)if(solid(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;return true}
-function puff(x,y,c,n=8,s=60){if(calm)n=Math.min(n,3);for(let i=0;i<n;i++){const a=R(TAU),v=R(s*.3,s);G.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:R(.3,.7),c,s:RI(1,2),h:R(.4,1.4),vh:R(1,5)})}if(G.fx.length>350)G.fx.splice(0,G.fx.length-350)}
+function puff(x,y,c,n=8,s=60){if(calm)n=Math.min(n,3);V.spark(x,y,.9,c,Math.round(n*2.4),s)}
 const say=(x,y,s,c='#fff1df',z=8)=>G.txt.push({x:x+R(-4,4),y0:y+8,y,s,c,z,t:.8});
 let tt;function toast(s){const e=$('toast');e.textContent=s;e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,2200)}
 const quake=n=>{if(!calm)shake=Math.max(shake,n)};
@@ -360,8 +360,9 @@ function levelUp(){mode='perk';if(!choices)choices=shuffle(Object.keys(PERKS).fi
 function gearList(){const g=el('div','gear');['weapon','armour','ring'].forEach(s=>{const i=P.gear[s],d=el('div');d.append(el('b','r'+(i?.rar||0),i?i.n:'No '+s),el('br'),el('span','',i?itemText(i):'Find one in a chest or shop'));g.append(d)});return g}
 function pause(){if(mode!=='play')return;mode='pause';const s=el('p','',`${Math.round(st.dmg())} damage, ${st.def()} defence, ${Math.round(st.crit()*100)}% critical, ${(1/st.rate()).toFixed(1)} attacks a second`);
  const k=Object.entries(P.perks).map(([k,n])=>PERKS[k][0]+(n>1?' x'+n:'')).join(', '),snd=btn(mute?'Sound is off':'Sound is on',()=>{toggleMute();snd.textContent=mute?'Sound is off':'Sound is on'});
- panel('Paused',s,gearList(),el('p','',k?'Boons: '+k:'No boons yet'),row(btn('Resume',close,'main'),...(G.vale?[btn('Map',()=>{close();openMap()})]:[]),btn('How to play',()=>help(()=>{mode='play';pause()})),btn('Friends',()=>friends(()=>{mode='play';pause()})),snd,gfx(),btn('Quit to title',quit)),el('p','',G.vale?'Your story saves by itself.':P.adv?'If you quit here, you go back to the Stair Gate and keep what you carry.':'Quitting keeps your run from the start of this floor.'))}
+ panel('Paused',s,gearList(),el('p','',k?'Boons: '+k:'No boons yet'),row(btn('Resume',close,'main'),...(G.vale?[btn('Map',()=>{close();openMap()})]:[]),btn('How to play',()=>help(()=>{mode='play';pause()})),btn('Friends',()=>friends(()=>{mode='play';pause()})),snd,gfx(),mblur(),btn('Quit to title',quit)),el('p','',G.vale?'Your story saves by itself.':P.adv?'If you quit here, you go back to the Stair Gate and keep what you carry.':'Quitting keeps your run from the start of this floor.'))}
 const GF=['High','Medium','Low'],gfx=()=>{const b=btn('Graphics: '+GF[V.q],()=>{V.quality((V.q+1)%3);store.set('gfx',V.q);b.textContent='Graphics: '+GF[V.q]});return b};
+const mblur=()=>{const n=()=>'Motion blur: '+(V.blur?'On':'Off'),b=btn(n(),()=>{V.blur=!V.blur;store.set('blur',V.blur);b.textContent=n()});return b};
 function toggleMute(){mute=!mute;store.set('mute',mute)}
 function record(w){const b=best();b.floor=Math.max(b.floor,P.floor);b.kills=Math.max(b.kills,P.kills);if(w){b.wins++;if(P.diff===2)b.brutal++}store.set('best',b)}
 const sum=()=>el('p','',`${looks[P.k].name?looks[P.k].name+', level':'Level'} ${P.lvl} ${HEROES[P.k].n}, ${P.kills} foes slain, ${P.gold} gold, ${Math.floor(P.t/60)} min ${Math.floor(P.t%60)} s`);
